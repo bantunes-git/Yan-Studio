@@ -3855,6 +3855,63 @@
     setActiveNavUI();
     render();
     checkReminder();
+    // =========================================================================
+    // 11. BOAS-VINDAS COM TOUR AUTOMÁTICO NO PRIMEIRO ACESSO
+    // =========================================================================
+    const WELCOME_SEEN_KEY = 'yan_studio_welcome_seen_v1';
+
+    function maybeShowFirstVisitDemo() {
+      const forceTour = new URLSearchParams(window.location.search).get('tour') === '1';
+      let alreadySeen = false;
+      try { alreadySeen = localStorage.getItem(WELCOME_SEEN_KEY) === '1'; } catch {}
+      if (alreadySeen && !forceTour) return;
+
+      // Marca como visto para não repetir nas próximas visitas
+      try { localStorage.setItem(WELCOME_SEEN_KEY, '1'); } catch {}
+
+      openModal(`
+        <div class="text-center space-y-4 py-2">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-cinnabar text-white flex items-center justify-center hanzi-serif text-3xl font-bold shadow-sm">言</div>
+          <div>
+            <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-cinnabar">Bem-vindo ao Yán Studio</p>
+            <h3 class="text-xl font-semibold tracking-tight text-sumi mt-1">Quer ver como funciona em 1 minuto e meio?</h3>
+            <p class="text-xs text-stoneink mt-2 max-w-md mx-auto leading-relaxed">
+              Preparamos um tour automático no ritmo <strong>Natural</strong> mostrando o plano adaptativo, tarefas do professor, flashcards em 2 etapas, escrita no caderno e troca de idioma.
+            </p>
+          </div>
+          <div class="flex flex-col sm:flex-row justify-center gap-2.5 pt-2">
+            <button id="btnWelcomeWatch" class="px-5 py-2.5 rounded-xl bg-cinnabar text-white text-xs font-semibold hover:opacity-90 shadow-sm transition">
+              ▶ Assistir tour guiado (~1:30)
+            </button>
+            <button id="btnWelcomeSkip" class="px-5 py-2.5 rounded-xl bg-paper border border-borderline text-sumi text-xs font-medium hover:border-sumi/40 transition">
+              Pular e explorar agora
+            </button>
+          </div>
+          <p class="text-[10px] text-stoneink">Você pode rever quando quiser no botão <strong>▶ Modo Demo</strong>.</p>
+        </div>
+      `);
+
+      document.getElementById('btnWelcomeSkip').onclick = closeModal;
+      document.getElementById('btnWelcomeWatch').onclick = () => {
+        // Libera o áudio do navegador a partir do clique do usuário
+        try {
+          if (!demoEngine.sfxCtx) demoEngine.sfxCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (demoEngine.sfxCtx.state === 'suspended') demoEngine.sfxCtx.resume();
+        } catch {}
+
+        closeModal();
+        startDemoMode({
+          ratio: window.innerWidth < 768 ? 'full' : '16x9',
+          bgTheme: 'washi',
+          speedMult: 1.45,     // Versão Natural (~1:30)
+          audioEnabled: true,
+          showCaptions: true,
+          useCountdown: false  // Inicia direto, sem contagem de gravação de tela
+        });
+      };
+    }
+
+    maybeShowFirstVisitDemo();
   </script>
 </body>
 </html>
