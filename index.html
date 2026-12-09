@@ -179,60 +179,63 @@
 
     .ambient-clouds {
       position: absolute;
-      inset: -25%;
+      inset: -8%;
       pointer-events: none;
     }
     .cloud-blob {
       position: absolute;
       border-radius: 50%;
-      filter: blur(74px);
+      filter: blur(52px);
       will-change: transform;
     }
     .cloud-1 {
-      width: 56%;
-      height: 58%;
-      top: -8%;
-      left: -6%;
+      width: 44%;
+      height: 46%;
+      top: -6%;
+      left: -4%;
       background: var(--cloud-1);
-      animation: driftA 24s ease-in-out infinite alternate;
+      animation: driftA 15s ease-in-out infinite;
     }
     .cloud-2 {
-      width: 52%;
-      height: 56%;
-      bottom: -14%;
-      right: -8%;
-      background: var(--cloud-2);
-      animation: driftB 28s ease-in-out infinite alternate;
-    }
-    .cloud-3 {
       width: 42%;
       height: 44%;
-      top: 32%;
-      left: 36%;
+      bottom: -8%;
+      right: -4%;
+      background: var(--cloud-2);
+      animation: driftB 18s ease-in-out infinite;
+    }
+    .cloud-3 {
+      width: 34%;
+      height: 36%;
+      top: 28%;
+      left: 32%;
       background: var(--cloud-3);
-      animation: driftC 20s ease-in-out infinite alternate;
+      animation: driftC 13s ease-in-out infinite;
     }
     @keyframes driftA {
       0%   { transform: translate3d(0%, 0%, 0) scale(1); }
-      50%  { transform: translate3d(14%, 10%, 0) scale(1.07); }
-      100% { transform: translate3d(6%, 18%, 0) scale(0.96); }
+      33%  { transform: translate3d(42%, 18%, 0) scale(1.08); }
+      66%  { transform: translate3d(18%, 38%, 0) scale(0.94); }
+      100% { transform: translate3d(0%, 0%, 0) scale(1); }
     }
     @keyframes driftB {
-      0%   { transform: translate3d(0%, 0%, 0) scale(1.04); }
-      50%  { transform: translate3d(-14%, -10%, 0) scale(0.94); }
-      100% { transform: translate3d(-6%, -18%, 0) scale(1.07); }
+      0%   { transform: translate3d(0%, 0%, 0) scale(1.02); }
+      33%  { transform: translate3d(-40%, -16%, 0) scale(0.93); }
+      66%  { transform: translate3d(-16%, -36%, 0) scale(1.09); }
+      100% { transform: translate3d(0%, 0%, 0) scale(1.02); }
     }
     @keyframes driftC {
-      0%   { transform: translate3d(0%, 0%, 0) scale(0.95); }
-      50%  { transform: translate3d(-12%, 14%, 0) scale(1.09); }
-      100% { transform: translate3d(12%, -8%, 0) scale(1); }
+      0%   { transform: translate3d(0%, 0%, 0) scale(0.96); }
+      33%  { transform: translate3d(-32%, 28%, 0) scale(1.10); }
+      66%  { transform: translate3d(30%, -22%, 0) scale(0.94); }
+      100% { transform: translate3d(0%, 0%, 0) scale(0.96); }
     }
     .ambient-veil {
       position: absolute;
       inset: 0;
       background: var(--veil-bg);
-      backdrop-filter: blur(28px) saturate(1.05);
-      -webkit-backdrop-filter: blur(28px) saturate(1.05);
+      backdrop-filter: blur(18px) saturate(1.1);
+      -webkit-backdrop-filter: blur(18px) saturate(1.1);
     }
     @media (prefers-reduced-motion: reduce) {
       .cloud-blob { animation: none !important; }
@@ -388,6 +391,72 @@
     @keyframes screenEnter {
       from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Entrada escalonada discreta para as linhas da Trilha ("acomodando na tela") */
+    .track-stagger {
+      animation: trackSettle 250ms var(--ease-out) both;
+      animation-delay: var(--stagger-delay, 0ms);
+    }
+    @keyframes trackSettle {
+      from { opacity: 0; transform: translateY(7px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Transição dedicada do Toast: desliza da borda inferior onde nasce e espelha na saída */
+    #toast {
+      opacity: 0;
+      pointer-events: none;
+      transform: translate3d(-50%, 14px, 0) scale(0.97);
+      will-change: transform, opacity;
+      transition:
+        opacity 170ms cubic-bezier(0.32, 0, 0.67, 0),
+        transform 170ms cubic-bezier(0.32, 0, 0.67, 0);
+    }
+    #toast.is-open {
+      opacity: 1;
+      transform: translate3d(-50%, 0, 0) scale(1);
+      transition:
+        opacity 220ms var(--ease-out),
+        transform 220ms var(--ease-out);
+    }
+
+    /* Transição dedicada da Modal: backdrop em fade + diálogo cresce de scale(0.97) e espelha na saída */
+    #modalOverlay {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 175ms cubic-bezier(0.32, 0, 0.67, 0);
+    }
+    #modalOverlay.is-open {
+      opacity: 1;
+      pointer-events: auto;
+      transition: opacity 210ms var(--ease-out);
+    }
+    #modalContent {
+      opacity: 0;
+      transform: scale(0.97);
+      will-change: transform, opacity;
+      transition:
+        opacity 165ms cubic-bezier(0.32, 0, 0.67, 0),
+        transform 165ms cubic-bezier(0.32, 0, 0.67, 0);
+    }
+    #modalOverlay.is-open #modalContent {
+      opacity: 1;
+      transform: scale(1);
+      transition:
+        opacity 220ms var(--ease-out),
+        transform 220ms var(--ease-out);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .track-stagger { animation: none !important; }
+      #toast, #toast.is-open,
+      #modalOverlay, #modalOverlay.is-open,
+      #modalContent, #modalOverlay.is-open #modalContent {
+        transition-duration: 0.01ms !important;
+      }
+      #toast { transform: translate3d(-50%, 0, 0); }
+      #modalContent { transform: none; }
     }
 
     /* =====================================================================
@@ -680,11 +749,11 @@
           <nav id="appMobileNav" class="md:hidden fixed bottom-0 inset-x-0 z-30 px-1 py-1.5 flex justify-around items-center" style="background: var(--sidebar); border-top: 1px solid var(--hairline);"></nav>
 
           <!-- Toast -->
-          <div id="toast" class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 hidden text-xs font-medium px-4 py-2.5 rounded-full shadow-lg fade-in" style="background: var(--ink); color: var(--paper);"></div>
+          <div id="toast" class="fixed bottom-20 md:bottom-6 left-1/2 z-50 hidden text-xs font-medium px-4 py-2.5 rounded-full shadow-lg" style="background: var(--ink); color: var(--paper);"></div>
 
           <!-- Modal -->
           <div id="modalOverlay" class="fixed inset-0 z-50 hidden backdrop-blur-[3px] flex items-center justify-center p-4" style="background: rgba(15, 14, 12, 0.42);">
-            <div id="modalContent" class="popover-surface max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 fade-in"></div>
+            <div id="modalContent" class="popover-surface max-w-xl w-full max-h-[90vh] overflow-y-auto p-6"></div>
           </div>
 
           <!-- Cursor Virtual Animado Estilo Cursorful -->
@@ -1713,17 +1782,28 @@
     function showToast(msg) {
       const el = document.getElementById('toast');
       if (!el) return;
-      el.textContent = msg;
-      el.classList.remove('hidden');
       clearTimeout(el._t);
-      el._t = setTimeout(() => el.classList.add('hidden'), 2800);
+      clearTimeout(el._exitT);
+      el.textContent = msg;
+      if (el.classList.contains('hidden')) {
+        el.classList.remove('hidden');
+        void el.offsetWidth; // garante estado inicial antes da transição de entrada
+      }
+      el.classList.add('is-open');
+      el._t = setTimeout(() => {
+        el.classList.remove('is-open');
+        el._exitT = setTimeout(() => {
+          if (!el.classList.contains('is-open')) el.classList.add('hidden');
+        }, 190);
+      }, 2800);
     }
 
     function speakText(text, rate = 0.95) {
       if (!('speechSynthesis' in window)) {
-        showToast('Seu navegador não suporta áudio nativo.');
+        showToast('Seu navegador não suporta áudio nativo (TTS).');
         return;
       }
+      if (typeof demoEngine !== 'undefined' && demoEngine.active && !demoEngine.audioEnabled) return;
       try {
         window.speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(text);
@@ -1756,13 +1836,38 @@
       return expectJson ? JSON.parse(txt) : txt;
     }
 
+    let modalCloseTimer = null;
     function openModal(html) {
-      document.getElementById('modalContent').innerHTML = html;
-      document.getElementById('modalOverlay').classList.remove('hidden');
+      const overlay = document.getElementById('modalOverlay');
+      const content = document.getElementById('modalContent');
+      clearTimeout(modalCloseTimer);
+      content.innerHTML = html;
+      // Se já estiver aberta (ex.: troca de aba em Configurações), apenas atualiza sem reanimar
+      if (overlay.classList.contains('is-open')) return;
+      if (overlay.classList.contains('hidden')) {
+        overlay.classList.remove('hidden');
+        void overlay.offsetWidth;
+      }
+      overlay.classList.add('is-open');
     }
     function closeModal() {
-      document.getElementById('modalOverlay').classList.add('hidden');
-      document.getElementById('modalContent').innerHTML = '';
+      const overlay = document.getElementById('modalOverlay');
+      const content = document.getElementById('modalContent');
+      clearTimeout(modalCloseTimer);
+      if (overlay.classList.contains('hidden')) return;
+      overlay.classList.remove('is-open');
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduced) {
+        overlay.classList.add('hidden');
+        content.innerHTML = '';
+        return;
+      }
+      modalCloseTimer = setTimeout(() => {
+        if (!overlay.classList.contains('is-open')) {
+          overlay.classList.add('hidden');
+          content.innerHTML = '';
+        }
+      }, 190);
     }
     document.getElementById('modalOverlay').addEventListener('click', e => {
       if (e.target.id === 'modalOverlay') closeModal();
@@ -2387,16 +2492,31 @@
     // 8. TELA: TRILHA ESTRUTURADA (ÍNDICE SEÇÕES + PROGRESSO — PAPEL LISO)
     // =========================================================================
     let trackLevelFilter = 'ALL';
-    function renderTrack(container) {
+    // Intervalos não uniformes (30–68ms) que apertam gradualmente e estacionam abaixo da dobra
+    const TRACK_STAGGER_GAPS = [0, 68, 56, 47, 41, 36, 33, 31, 30, 30];
+    function getTrackStaggerMs(seqIdx) {
+      let total = 0;
+      const limit = Math.min(seqIdx, TRACK_STAGGER_GAPS.length - 1);
+      for (let i = 0; i <= limit; i++) total += TRACK_STAGGER_GAPS[i];
+      return total;
+    }
+
+    function renderTrack(container, { animate = true } = {}) {
       const track = getActiveTrack();
       const levels = track.levels || [];
       const allUnits = track.units || [];
       const visibleUnits = allUnits.filter(u => trackLevelFilter === 'ALL' || u.level === trackLevelFilter);
       const groupedLevels = [...new Set(visibleUnits.map(u => u.level))];
+      let staggerSeq = 0;
+      const nextStaggerAttr = () => {
+        if (!animate) return '';
+        const ms = getTrackStaggerMs(staggerSeq++);
+        return `style="--stagger-delay:${ms}ms;"`;
+      };
 
       container.innerHTML = `
-        <div class="max-w-4xl mx-auto px-4 sm:px-8 py-7 md:py-10 space-y-6 fade-in">
-          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div class="max-w-4xl mx-auto px-4 sm:px-8 py-7 md:py-10 space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 ${animate ? 'fade-in' : ''}">
             <div>
               <p class="text-xs" style="color: var(--ink-muted);">${escapeHtml(track.language)} · ${allUnits.length} unidades</p>
               <h2 class="text-2xl sm:text-[28px] font-semibold tracking-[-0.02em] mt-1">Trilha ${escapeHtml(track.exam)}</h2>
@@ -2414,7 +2534,7 @@
           </div>
 
           ${visibleUnits.length === 0 ? `
-            <div class="py-12 text-center space-y-2" style="border-top: 1px solid var(--hairline-strong); border-bottom: 1px solid var(--hairline);">
+            <div class="py-12 text-center space-y-2 ${animate ? 'fade-in' : ''}" style="border-top: 1px solid var(--hairline-strong); border-bottom: 1px solid var(--hairline);">
               <p class="text-sm font-medium">Esta trilha ainda não possui unidades pré-carregadas</p>
               <p class="text-xs" style="color: var(--ink-muted);">Use Aulas e tarefas ou Flashcards para adicionar vocabulário personalizado.</p>
             </div>
@@ -2423,9 +2543,10 @@
               ${groupedLevels.map(lv => {
                 const rows = visibleUnits.filter(u => u.level === lv);
                 const doneCount = rows.filter(u => (state.unitStatus[u.id] || 'todo') === 'done').length;
+                const secDelay = animate ? `--stagger-delay:${getTrackStaggerMs(staggerSeq++)}ms;` : '';
                 return `
                   <section>
-                    <div class="flex items-baseline justify-between pb-2.5" style="border-bottom: 1px solid var(--hairline-strong);">
+                    <div class="${animate ? 'track-stagger ' : ''}flex items-baseline justify-between pb-2.5" style="${secDelay}border-bottom: 1px solid var(--hairline-strong);">
                       <h3 class="text-xs font-semibold tracking-tight">${escapeHtml(lv)}</h3>
                       <span class="mono text-[11px]" style="color: var(--ink-faint);">${doneCount} de ${rows.length} concluídas</span>
                     </div>
@@ -2437,7 +2558,7 @@
                         const st = state.unitStatus[u.id] || 'todo';
                         const sample = (u.words || []).slice(0, 3).map(w => w.term).join(' · ');
                         return `
-                          <div data-unit-open="${u.id}" class="unit-row px-2.5 py-3.5 flex items-center justify-between gap-3 cursor-pointer">
+                          <div data-unit-open="${u.id}" ${nextStaggerAttr()} class="unit-row ${animate ? 'track-stagger ' : ''}px-2.5 py-3.5 flex items-center justify-between gap-3 cursor-pointer">
                             <div class="flex items-baseline gap-3.5 min-w-0">
                               <span class="mono text-xs shrink-0 w-6" style="color: ${st === 'done' ? 'var(--action)' : 'var(--ink-faint)'};">${numStr}</span>
                               <div class="min-w-0">
@@ -2471,13 +2592,13 @@
         </div>
       `;
 
-      container.querySelectorAll('.lv-pill').forEach(b => b.onclick = () => { trackLevelFilter = b.dataset.lv; renderTrack(container); });
+      container.querySelectorAll('.lv-pill').forEach(b => b.onclick = () => { trackLevelFilter = b.dataset.lv; renderTrack(container, { animate: true }); });
       container.querySelectorAll('.btn-unit-status').forEach(b => b.onclick = (e) => {
         e.stopPropagation();
         const cur = state.unitStatus[b.dataset.uid] || 'todo';
         state.unitStatus[b.dataset.uid] = cur === 'todo' ? 'in_progress' : cur === 'in_progress' ? 'done' : 'todo';
         saveState();
-        renderTrack(container);
+        renderTrack(container, { animate: false });
       });
       const openUnit = id => {
         practiceSource = 'unit:' + id;
